@@ -44,15 +44,20 @@ public class TearsReminderPlugin extends Plugin
         boolean needsReminder = config.needsReminder();
         log.info("TearsReminderPlugin started. Using config={}", needsReminder);
 
-        if (needsReminder)
-        {
-            addReminderBox();
-        }
+        BufferedImage img = itemManager.getImage(ItemID.TOG_BOWL);
+        currentBox = new TearsReminderInfobox(img, this);
+        currentBox.setNeedsReminder(true);
+
+        infoBoxManager.addInfoBox(currentBox);
     }
 
     @Override
     protected void shutDown() {
-        removeReminderBox();
+        if (currentBox != null)
+        {
+            infoBoxManager.removeInfoBox(currentBox);
+            currentBox = null;
+        }
     }
 
     @Subscribe
@@ -69,50 +74,40 @@ public class TearsReminderPlugin extends Plugin
             return;
         }
         log.info("Detected message={}",msg);
+
         if (msg.contains(CAVE_MESSAGE))
         {
+            log.info("Detected cave message; cleared Tears reminder state.");
+
             if (configManager != null && config != null)
             {
                 configManager.setConfiguration(TearsReminderConfig.GROUP, "needsReminder", false);
             }
-            removeReminderBox();
-            log.info("Detected cave message; cleared Tears reminder state.");
+
+            if (currentBox == null)
+            {
+                return;
+            }
+
+            currentBox.setNeedsReminder(false);
             return;
         }
 
         if (msg.contains(TEARS_MESSAGE))
         {
+            log.info("Detected Tears of Guthix eligibility message; reminder stored and shown.");
+
             if (configManager != null && config != null)
             {
                 configManager.setConfiguration(TearsReminderConfig.GROUP, "needsReminder", true);
             }
-            addReminderBox();
-            log.info("Detected Tears of Guthix eligibility message; reminder stored and shown.");
-        }
-    }
 
-    private void addReminderBox()
-    {
-        if (currentBox != null)
-        {
-            return;
-        }
-        BufferedImage img = itemManager.getImage(ItemID.TOG_BOWL);
-        currentBox = new TearsReminderInfobox(img, this);
-        infoBoxManager.addInfoBox(currentBox);
-    }
-
-    private void removeReminderBox()
-    {
-        if (currentBox != null)
-        {
-            // clear persisted state
-            if (configManager != null && config != null)
+            if (currentBox == null)
             {
-                configManager.setConfiguration(TearsReminderConfig.GROUP, "needsReminder", false);
+                return;
             }
-            infoBoxManager.removeInfoBox(currentBox);
-            currentBox = null;
+
+            currentBox.setNeedsReminder(true);
         }
     }
 

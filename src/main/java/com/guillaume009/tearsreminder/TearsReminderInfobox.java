@@ -1,18 +1,14 @@
 package com.guillaume009.tearsreminder;
+import lombok.Setter;
 import net.runelite.client.ui.overlay.infobox.InfoBox;
-import net.runelite.client.ui.overlay.infobox.InfoBoxManager;
-import net.runelite.client.config.ConfigManager;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.time.Instant;
 
+@Setter
 public class TearsReminderInfobox extends InfoBox
 {
-    //private final TearsStateStore store;
-    //private final InfoBoxManager infoBoxManager;
-    //private final ConfigManager configManager;
-    //private Instant created = Instant.now();
+    private boolean needsReminder;
 
     public TearsReminderInfobox(BufferedImage img, TearsReminderPlugin plugin)
     {
@@ -33,6 +29,7 @@ public class TearsReminderInfobox extends InfoBox
     @Override
     public boolean render()
     {
-        return true;
+        return needsReminder;
     }
+
 }
