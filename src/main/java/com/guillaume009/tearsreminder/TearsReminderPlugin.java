@@ -46,7 +46,7 @@ public class TearsReminderPlugin extends Plugin
 
         BufferedImage img = itemManager.getImage(ItemID.TOG_BOWL);
         currentBox = new TearsReminderInfobox(img, this);
-        currentBox.setNeedsReminder(true);
+        currentBox.setNeedsReminder(needsReminder);
 
         infoBoxManager.addInfoBox(currentBox);
     }
